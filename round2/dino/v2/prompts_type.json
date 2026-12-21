@@ -1,0 +1,26 @@
+{
+ "front": [
+  "an ultrasonic distance sensor",
+  "an HC-SR04 ultrasonic sensor",
+  "two round metal sensors on a board"
+ ],
+ "back": [
+  "the back of an ultrasonic sensor board",
+  "a circuit board with three black chips",
+  "rows of white solder pads"
+ ],
+ "ir": [
+  "an infrared obstacle sensor module",
+  "a long narrow circuit board with two LEDs",
+  "a sensor board with a blue trimmer"
+ ],
+ "charger": [
+  "a lithium battery charger board",
+  "a TP4056 charging module",
+  "a small square circuit board"
+ ],
+ "board": [
+  "a circuit board",
+  "a blue circuit board"
+ ]
+}

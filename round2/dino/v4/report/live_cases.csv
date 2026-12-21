@@ -1,0 +1,6 @@
+card,expected,app_said,cause,status
+01,NG (IC missing),NG usb,wrong board type: read as charger,layout typing added (step 08)
+03,NG (black IR LED missing),OK,IR LED box drawn on an empty spot at 0.16,open
+08,OK,NG pot_ir,trimpot false alarm,cross check must agree (step 11)
+20,NG (trimpot missing),OK,OWLv2 'pot' 0.08 on the bare pads,"cross check (step 11), still open"
+06,NG grille,"NG grille, both boxes green",boxes did not follow the verdict,fixed: red on the white disc

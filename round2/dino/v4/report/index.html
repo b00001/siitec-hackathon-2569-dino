@@ -1,0 +1,224 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .dy-wrap { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .dy-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .dy-lede { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+  .dy-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+  .dy-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); position: relative; }
+  .dy-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+  .dy-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .dy-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .dy-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .dy-chart { min-height: 280px; position: relative; }
+  .dy-chart-sm { min-height: 220px; position: relative; }
+  .dy-chart text, .dy-chart-sm text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .dy-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .dy-legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+  .dy-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .dy-tablewrap { overflow-x: auto; }
+  .dy-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+  .dy-table th, .dy-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .dy-table td.dy-num, .dy-table th.dy-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .dy-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+  .dy-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0 0; }
+</style>
+
+<div class="dy-wrap">
+  <h1 class="dy-title" id="title">DINO round 2: yield tracker</h1>
+  <p class="dy-lede" id="lede">Yield = share of pictures where both lights (red LED and RGB colour) are fully right. Latest version <b data-draw="ver" data-source="latest" data-field="version" data-row="0" class="dash-skeleton">—</b> gets <b data-draw="allpct" data-source="latest" data-field="all_pct" data-row="0" class="dash-skeleton">—</b>% over all sets, up from <b data-draw="firstpct" data-source="first" data-field="all_pct" data-row="0" class="dash-skeleton">—</b>% this morning. Goal: 99%.</p>
+
+  <div class="dy-tiles">
+    <div class="dy-card" id="tile-all" data-embeddable>
+      <p class="dy-label">All sets</p>
+      <div class="dy-big"><span data-draw="t_all" data-source="latest" data-field="all_pct" data-row="0" class="dash-skeleton">—</span>%</div>
+      <div class="dy-sub">real camera + old real + lamp + uneven</div>
+    </div>
+    <div class="dy-card" id="tile-cam" data-embeddable>
+      <p class="dy-label">Real camera (482 photos)</p>
+      <div class="dy-big"><span data-draw="t_cam" data-source="latest" data-field="realcam_pct" data-row="0" class="dash-skeleton">—</span>%</div>
+      <div class="dy-sub">the webcam pictures you took</div>
+    </div>
+    <div class="dy-card" id="tile-uneven" data-embeddable>
+      <p class="dy-label">Uneven light</p>
+      <div class="dy-big"><span data-draw="t_unev" data-source="latest" data-field="uneven_pct" data-row="0" class="dash-skeleton">—</span>%</div>
+      <div class="dy-sub">hardest set</div>
+    </div>
+    <div class="dy-card" id="tile-practice" data-embeddable>
+      <p class="dy-label">Practice pictures</p>
+      <div class="dy-big"><span data-draw="t_prac" data-source="latest" data-field="practice_of_20" data-row="0" class="dash-skeleton">—</span>/20</div>
+      <div class="dy-sub">must stay 20/20</div>
+    </div>
+  </div>
+
+  <div class="dy-card" id="chart-history" data-embeddable>
+    <h2 class="dy-h">Yield by version</h2>
+    <div class="dy-legend"><span><i class="dy-key" style="background: var(--dash-c0)"></i>All sets</span><span><i class="dy-key" style="background: var(--dash-c1)"></i>Real camera</span></div>
+    <div class="dy-chart" data-draw="history" data-source="history"></div>
+  </div>
+
+  <div class="dy-two">
+    <div class="dy-card" id="chart-errors" data-embeddable>
+      <h2 class="dy-h">What is still wrong (pictures, version eor92)</h2>
+      <div class="dy-legend"><span><i class="dy-key" style="background: var(--dash-c0)"></i>False alarm (OK card called NG)</span><span><i class="dy-key" style="background: var(--dash-c1)"></i>Missed or wrong NG</span></div>
+      <div class="dy-chart-sm" data-draw="errors" data-source="errors"></div>
+    </div>
+    <div class="dy-card" id="chart-conf" data-embeddable>
+      <h2 class="dy-h">OWLv2 confidence is low: median top score on real camera photos</h2>
+      <div class="dy-legend"><span><i class="dy-key" style="background: var(--dash-c0)"></i>Whole picture</span><span><i class="dy-key" style="background: var(--dash-c1)"></i>Card crop (F1/F2)</span></div>
+      <div class="dy-chart-sm" data-draw="conf" data-source="conf"></div>
+      <p class="dy-note">Cropping to the card did not raise the scores, so the checks compare each picture with the OK reference boards and use shapes (the white cross, the two eyes, dark spots) instead of trusting OWLv2's raw score.</p>
+    </div>
+  </div>
+
+  <div class="dy-card" id="table-live" data-embeddable>
+    <h2 class="dy-h">Your live-test pictures</h2>
+    <div class="dy-tablewrap">
+      <table class="dy-table" data-source="live" data-row-key="card">
+        <thead><tr><th data-field="card">Card</th><th data-field="expected">Expected</th><th data-field="app_said">App said</th><th data-field="cause">Cause</th><th data-field="status">Status</th></tr></thead>
+        <tbody data-draw="live"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dy-card" id="table-history" data-embeddable>
+    <h2 class="dy-h">Every version</h2>
+    <div class="dy-tablewrap">
+      <table class="dy-table" data-source="history" data-row-key="step">
+        <thead><tr><th data-field="step">Step</th><th data-field="version">Version</th><th data-field="change">Change</th><th class="dy-num" data-field="realcam_pct">Real cam %</th><th class="dy-num" data-field="real_old_pct">Old real %</th><th class="dy-num" data-field="lamp_pct">Lamp %</th><th class="dy-num" data-field="uneven_pct">Uneven %</th><th class="dy-num" data-field="all_pct">All %</th></tr></thead>
+        <tbody data-draw="histtable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  dash.calc('latest', {
+    title: 'Latest version kept',
+    description: 'The last row of the version history that was kept (rows starting "tried:" are left out).',
+    inputs: ['history'],
+    fn: (history) => history.filter((r) => !String(r.change).startsWith('tried')).slice(-1),
+  });
+  dash.calc('first', {
+    title: 'First version today',
+    description: 'The first row of the version history.',
+    inputs: ['history'],
+    fn: (history) => history.slice(0, 1),
+  });
+
+  function dyText(name, src, field, fmt) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+      const v = d.data[0][field];
+      el.textContent = v === null || v === '' ? '—' : (fmt ? fmt(v) : v);
+    });
+  }
+  const pct = (v) => (+v).toFixed(1);
+  dyText('ver', 'latest', 'version');
+  dyText('allpct', 'latest', 'all_pct', pct);
+  dyText('firstpct', 'first', 'all_pct', pct);
+  dyText('t_all', 'latest', 'all_pct', pct);
+  dyText('t_cam', 'latest', 'realcam_pct', pct);
+  dyText('t_unev', 'latest', 'uneven_pct', pct);
+  dyText('t_prac', 'latest', 'practice_of_20');
+
+  window.dyTip = function (host) {
+    let tip = host.querySelector('.dy-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'dy-tip'; tip.hidden = true; host.appendChild(tip); }
+    return {
+      show(ev, text) {
+        tip.textContent = text; tip.hidden = false;
+        const r = host.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top - 28;
+        x = Math.min(x, r.width - tip.offsetWidth - 4);
+        tip.style.left = Math.max(0, x) + 'px'; tip.style.top = Math.max(0, y) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  };
+</script>
+
+<script>
+  dash.draw('history', (el) => {
+    const d = dash.data('history');
+    el.replaceChildren();
+    if (d.status === 'error') { el.textContent = 'Could not load the version history.'; return; }
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const rows = d.data.map((r) => ({ v: r.version, all: +r.all_pct, cam: +r.realcam_pct, tried: String(r.change).startsWith('tried'), change: r.change }));
+    const W = el.clientWidth || 600, H = 280, m = { t: 12, r: 16, b: 56, l: 36 };
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Yield in percent for each version, all sets and real camera');
+    const x = d3.scalePoint().domain(rows.map((r) => r.v)).range([m.l, W - m.r]).padding(0.3);
+    const lo = Math.floor(d3.min(rows, (r) => Math.min(r.all, r.cam)) / 5) * 5;
+    const y = d3.scaleLinear().domain([lo, 100]).range([H - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x)).selectAll('text')
+      .attr('transform', 'rotate(-35)').style('text-anchor', 'end');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+    svg.selectAll('.domain, .tick line').style('stroke', 'var(--cds-chart-axis)');
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(99)).attr('y2', y(99))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+    svg.append('text').attr('x', W - m.r).attr('y', y(99) - 4).attr('text-anchor', 'end').text('goal 99%');
+    const kept = rows.filter((r) => !r.tried);
+    [['all', 0], ['cam', 1]].forEach(([k, i]) => {
+      svg.append('path').datum(kept).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', 2)
+        .attr('d', d3.line().x((r) => x(r.v)).y((r) => y(r[k])));
+      svg.selectAll(null).data(rows).enter().append('circle').attr('cx', (r) => x(r.v)).attr('cy', (r) => y(r[k]))
+        .attr('r', 4).style('fill', (r) => r.tried ? 'var(--color-bg)' : dash.colors[i]).style('stroke', dash.colors[i]);
+    });
+    const tip = dyTip(el);
+    svg.selectAll(null).data(rows).enter().append('rect').attr('x', (r) => x(r.v) - x.step() / 2).attr('width', x.step())
+      .attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => tip.show(ev, `${r.v}: all ${r.all.toFixed(1)}%, camera ${r.cam.toFixed(1)}% — ${r.change}`))
+      .on('pointerleave', () => tip.hide());
+  });
+
+  function dyBars(name, src, keyField, fields, label) {
+    dash.draw(name, (el) => {
+      const d = dash.data(src);
+      el.replaceChildren();
+      if (d.status === 'error') { el.textContent = 'Could not load this data.'; return; }
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      const rows = d.data;
+      const W = el.clientWidth || 400, bh = 12, gap = 10;
+      const H = rows.length * (bh * fields.length + gap) + 30;
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+      const tmp = svg.append('g');
+      const lw = d3.max(rows, (r) => { const t = tmp.append('text').text(r[keyField]); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80;
+      const m = { l: lw + 8, r: 36, t: 4 };
+      const max = d3.max(rows, (r) => d3.max(fields, (f) => +r[f]));
+      const x = d3.scaleLinear().domain([0, max]).range([m.l, W - m.r]);
+      const tip = dyTip(el);
+      rows.forEach((r, i) => {
+        const y0 = m.t + i * (bh * fields.length + gap);
+        svg.append('text').attr('x', m.l - 6).attr('y', y0 + bh * fields.length / 2 + 4).attr('text-anchor', 'end').text(r[keyField]);
+        fields.forEach((f, j) => {
+          const v = +r[f];
+          svg.append('rect').attr('x', m.l).attr('y', y0 + j * bh).attr('height', bh - 2).attr('width', Math.max(0, x(v) - m.l))
+            .style('fill', dash.colors[j])
+            .on('pointermove', (ev) => tip.show(ev, `${r[keyField]}: ${v}`)).on('pointerleave', () => tip.hide());
+          svg.append('text').attr('x', x(v) + 4).attr('y', y0 + j * bh + bh - 3).text(v);
+        });
+      });
+    });
+  }
+  dyBars('errors', 'errors', 'problem', ['false_alarm', 'missed_or_wrong'], 'Wrong pictures by problem: false alarms and misses');
+  dyBars('conf', 'conf', 'label', ['full_frame_median', 'card_crop_median'], 'OWLv2 median top score per label, whole picture vs card crop');
+
+  function dyTable(name, src, cols, numCols) {
+    dash.draw(name, (tb) => {
+      const d = dash.data(src);
+      tb.replaceChildren();
+      if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = cols.length; td.textContent = 'Could not load this table.'; return; }
+      if (d.status !== 'ok') return;
+      d.data.forEach((r) => {
+        const tr = tb.insertRow();
+        cols.forEach((c) => { const td = tr.insertCell(); td.textContent = r[c] === null || r[c] === '' ? '–' : r[c]; if (numCols.includes(c)) td.className = 'dy-num'; });
+      });
+    });
+  }
+  dyTable('live', 'live', ['card', 'expected', 'app_said', 'cause', 'status'], []);
+  dyTable('histtable', 'history', ['step', 'version', 'change', 'realcam_pct', 'real_old_pct', 'lamp_pct', 'uneven_pct', 'all_pct'],
+    ['realcam_pct', 'real_old_pct', 'lamp_pct', 'uneven_pct', 'all_pct']);
+</script>

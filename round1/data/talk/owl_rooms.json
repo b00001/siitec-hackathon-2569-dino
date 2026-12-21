@@ -1,0 +1,83 @@
+{
+ "white": {
+  "source": "story-studio/output/i8TJ-d7g_edited.mp4",
+  "time": 20,
+  "width": 1024,
+  "found": [
+   {
+    "prompt": "glasses",
+    "score": 0.705,
+    "box": [
+     413.4,
+     259.9,
+     591.3,
+     318.8
+    ]
+   },
+   {
+    "prompt": "a fluorescent light",
+    "score": 0.603,
+    "box": [
+     257.9,
+     -0.3,
+     362.6,
+     119.9
+    ]
+   }
+  ]
+ },
+ "black": {
+  "source": "story-studio/output/4LJfVzuD_edited.mp4",
+  "time": 30,
+  "width": 1280,
+  "found": [
+   {
+    "prompt": "a bag",
+    "score": 0.522,
+    "box": [
+     813.9,
+     127.7,
+     1013.7,
+     234.8
+    ]
+   },
+   {
+    "prompt": "a towel",
+    "score": 0.448,
+    "box": [
+     396.3,
+     279.4,
+     572.5,
+     462.9
+    ]
+   }
+  ]
+ },
+ "yellow": {
+  "source": "Downloads/B1359644-1A2F-4111-A607-33282A1BF988.mov",
+  "time": 10,
+  "width": 1280,
+  "found": [
+   {
+    "prompt": "a collar",
+    "score": 0.321,
+    "box": [
+     468.2,
+     478.5,
+     734.7,
+     632.8
+    ]
+   },
+   {
+    "prompt": "a chair",
+    "score": 0.358,
+    "box": [
+     753.4,
+     1.4,
+     971.1,
+     177.0
+    ]
+   }
+  ]
+ }
+}

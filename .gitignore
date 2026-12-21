@@ -6,3 +6,17 @@ round1/v7/explain/page_viii/img/
 round1/v7/explain/page_viii/artifact.html
 round1/v7/explain/page_viii/onefile.html
 round1/v7/explain/page_viii/_onefile/
+
+# round2: raw camera photos and large intermediate data stay local
+round2/dino/captures/
+round2/dino/real/
+round2/dino/v2/runs/
+round2/dino/v3/runs/
+round2/dino/v3/try/
+round2/dino/v4/try/
+round2/dino/v4/regions/
+round2/dino/v4/exp_color/
+round2/dino/synth/results_v1/
+round2/dino/synth/cards/
+.claude/
+gpu-notes/

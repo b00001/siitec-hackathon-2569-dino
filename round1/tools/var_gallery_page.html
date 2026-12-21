@@ -76,7 +76,7 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--pa
   <header>
     <div class="eyebrow" id="eyebrow"></div>
     <h1>ภาพทดสอบทั้งหมด พร้อมกรอบที่โปรแกรมเลือก</h1>
-    <p class="sub">ภาพชุดฝึกที่ปรับแสง คอนทราสต์ JPEG เบลอ ย่อ และหมุน/กลับด้าน ใช้ทดสอบเท่านั้น ไม่เคยใช้ปรับค่าใดๆ แตะภาพเพื่อดูขนาดใหญ่และรายละเอียด</p>
+    <p class="sub" id="sub"></p>
   </header>
   <section class="summary" id="summary"></section>
   <section class="vars" id="vars" aria-label="คะแนนแยกตามการปรับภาพ"></section>
@@ -113,10 +113,13 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--pa
   try { Object.assign(S, JSON.parse(localStorage.getItem("vargal") || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem("vargal", JSON.stringify(S)); } catch (e) {} };
   const kind = (v) => v.split("+")[0];
+  
   const NAME = { bottle: "ขวด", hazelnut: "เฮเซลนัท", metal_nut: "น็อต" };
-
   $("eyebrow").textContent = `${D.version} · ชุด ${D.set} · ${D.pics.length} ภาพ`;
-  for (const k of Object.keys(D.byVar.fp32)) { const o = el("option", null, k); o.value = k; $("variant").append(o); }
+  $("sub").textContent = D.desc;
+  $("variant").setAttribute("aria-label", D.groupLabel);
+  $("variant").options[0].textContent = "ทุก" + D.groupLabel;
+  for (const k of Object.keys(D.byVar.fp32)) { const o = el("option", null, NAME[k] || k); o.value = k; $("variant").append(o); }
 
   function svgFor(p, r) {
     const s = document.createElementNS(NS, "svg");
@@ -161,7 +164,7 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--pa
     st.append(im, svgFor(p, r));
     const m = el("div", "meta"); const top = el("div", "top");
     top.append(el("span", "no", p.f.replace(/\D/g, "").replace(/^0+/, "") || p.f), status(r));
-    m.append(top, el("div", "var", `${NAME[p.cat] || p.cat} · ${p.v}`), boxesText(p, r));
+    m.append(top, el("div", "var", p.v ? `${NAME[p.cat] || p.cat} · ${p.v}` : (NAME[p.cat] || p.cat)), boxesText(p, r));
     c.append(st, m);
     c.addEventListener("click", () => openZoom(p));
     return c;
@@ -174,7 +177,7 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--pa
     st.append(im, svgFor(p, r));
     const dl = el("dl");
     const add = (k, v) => dl.append(el("dt", null, k), el("dd", null, v));
-    add("ไฟล์", p.f); add("ชิ้นงาน", NAME[p.cat] || p.cat); add("การปรับภาพ", p.v); add("ผล", r.fa || r.miss ? `ทักผิด ${r.fa} · พลาด ${r.miss}` : "ถูกทั้งหมด");
+    add("ไฟล์", p.f); add("ชิ้นงาน", NAME[p.cat] || p.cat); if (p.v) add("การปรับภาพ", p.v); add("ผล", r.fa || r.miss ? `ทักผิด ${r.fa} · พลาด ${r.miss}` : "ถูกทั้งหมด");
     add("เฉลย", p.gt.length ? p.gt.map(g => g.l).join(", ") : "ไม่มี (ภาพปกติ)");
     add("กรอบที่เลือก", r.k.length ? r.k.map(k => `${k.l} ${k.s.toFixed(3)} (${k.ok ? "ถูก" : "ผิด"})`).join(", ") : "ไม่มี");
     add("ตัวเลข", S.mode === "fp16" ? "fp16 (แบบ Colab)" : "fp32");
@@ -196,7 +199,7 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--pa
     sum.append(big, b2, b3);
     const vs = $("vars"); vs.replaceChildren();
     for (const [k, v] of Object.entries(D.byVar[S.mode])) {
-      const row = el("div", "vrow"); row.append(el("span", null, k), el("b", null, v.toFixed(3)));
+      const row = el("div", "vrow"); row.append(el("span", null, NAME[k] || k), el("b", null, v.toFixed(3)));
       const bar = el("div", "bar"); const fill = el("i"); fill.style.width = `${Math.round(v * 100)}%`; bar.append(fill); row.append(bar); vs.append(row);
     }
     const list = D.pics.filter(p => {
@@ -204,7 +207,7 @@ select { border: 1px solid var(--line); border-radius: 8px; background: var(--pa
       if (S.show === "bad" && !isBad) return false;
       if (S.show === "good" && isBad) return false;
       if (S.cat && p.cat !== S.cat) return false;
-      if (S.variant && kind(p.v) !== S.variant) return false;
+      if (S.variant && p.g !== S.variant) return false;
       return true;
     });
     $("count").textContent = `${list.length} ภาพ`;

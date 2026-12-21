@@ -1,5 +1,6 @@
 """One-file gallery of a picture set with a folder's kept boxes and the answer boxes, for reading on a phone.
 usage: python var_gallery.py SET_FOLDER CANDS32.json CANDS16.json SCRIPT_FOLDER OUT.html [VERSION_LABEL]
+A set without picture variants (the organizers' training set, the one Colab scores) is grouped by part instead.
 Every picture is embedded as a small JPEG; boxes are drawn in SVG over it (fp32 and fp16 results, switchable)."""
 import base64, json, os, sys
 import cv2, numpy as np
@@ -9,7 +10,11 @@ import siitec_owl as so
 
 folder, c32f, c16f, sfolder, out_path = sys.argv[1:6]
 d = json.load(open(os.path.join(folder, "labels.json")))
-cands = {"fp32": next(iter(json.load(open(c32f)).values())), "fp16": next(iter(json.load(open(c16f)).values()))}
+set_name = os.path.basename(folder.rstrip("/\\"))
+pick = lambda j: j[set_name] if set_name in j else next(iter(j.values()))
+cands = {"fp32": pick(json.load(open(c32f))), "fp16": pick(json.load(open(c16f)))}
+VARIANTS = any("variant" in r for r in d["images"])
+group = lambda r: r["variant"].split("+")[0] if VARIANTS else r["category"]
 ns = {"np": np, "cv2": cv2}
 exec(compile(open(os.path.join(sfolder, "script.py"), encoding="utf-8").read(), "<script>", "exec"), ns)
 ns["_STORE"] = {}
@@ -32,7 +37,7 @@ for r in d["images"]:
     th = cv2.resize(bgr, (round(W * k), round(H * k)), interpolation=cv2.INTER_AREA)
     jpg = base64.b64encode(cv2.imencode(".jpg", th, [cv2.IMWRITE_JPEG_QUALITY, 72])[1].tobytes()).decode()
     gt = [{"l": short(g["label"]), "b": [round(v * k, 1) for v in g["box"]]} for g in r["boxes"]]
-    rec = {"f": r["file"], "cat": r["category"], "v": r["variant"], "w": th.shape[1], "h": th.shape[0], "img": jpg, "gt": gt}
+    rec = {"f": r["file"], "cat": r["category"], "v": r.get("variant", ""), "g": group(r), "w": th.shape[1], "h": th.shape[0], "img": jpg, "gt": gt}
     for mode in ("fp32", "fp16"):
         ds = cands[mode].get(r["file"], [])
         out = ns["my_filter"](img, [dict(x, box=list(x["box"])) for x in ds])
@@ -50,11 +55,14 @@ by_var = {}
 for m in found:
     groups = {}
     for r, o in zip(d["images"], found[m]):
-        groups.setdefault(r["variant"].split("+")[0], ([], []))
-        groups[r["variant"].split("+")[0]][0].append(r)
-        groups[r["variant"].split("+")[0]][1].append(o)
+        groups.setdefault(group(r), ([], []))
+        groups[group(r)][0].append(r)
+        groups[group(r)][1].append(o)
     by_var[m] = {g: round(so.evaluate(rs, os_, d["classes"])[0], 3) for g, (rs, os_) in sorted(groups.items())}
-data = {"version": version, "set": os.path.basename(folder.rstrip("/\\")), "score": score, "byVar": by_var, "pics": pics}
+DESC = ("ภาพชุดฝึกที่ปรับแสง คอนทราสต์ JPEG เบลอ ย่อ และหมุน/กลับด้าน ใช้ทดสอบเท่านั้น ไม่เคยใช้ปรับค่าใดๆ แตะภาพเพื่อดูขนาดใหญ่และรายละเอียด"
+        if VARIANTS else "ชุดฝึกของผู้จัด ชุดเดียวกับที่ Colab ให้คะแนน · fp16 คือแบบที่ Colab (T4) รัน · แตะภาพเพื่อดูขนาดใหญ่และรายละเอียด")
+data = {"version": version, "set": set_name, "score": score, "byVar": by_var, "pics": pics, "desc": DESC,
+        "groupLabel": "การปรับภาพ" if VARIANTS else "ชิ้นงาน"}
 
 TEMPLATE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "var_gallery_page.html"), encoding="utf-8").read()
 page = TEMPLATE.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))

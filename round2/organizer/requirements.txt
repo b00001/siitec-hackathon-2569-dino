@@ -1,0 +1,8 @@
+transformers>=4.45,<6
+opencv-python
+pyserial
+pillow
+numpy
+jupyterlab
+ipywidgets
+ipykernel

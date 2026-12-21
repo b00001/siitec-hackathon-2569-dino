@@ -1,0 +1,6 @@
+problem,false_alarm,missed_or_wrong
+IR: trimpot / black LED,34,20
+ultrasonic front: grille,24,11
+wrong board type,9,19
+charger: USB,13,3
+ultrasonic back: IC,3,10

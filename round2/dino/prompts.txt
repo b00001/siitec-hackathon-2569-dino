@@ -1,0 +1,20 @@
+[grille]                  # ultrasonic sensor mesh (front of HC-SR04)
+a round metal mesh
+a speaker grille
+
+[chip]                    # black IC chips (back of HC-SR04)
+a black integrated circuit chip
+a black IC chip with pins
+
+[pot]                     # blue trimpot (IR sensor board)
+a blue square trimmer potentiometer
+a blue trimpot
+
+[led]                     # the two LEDs (IR sensor board)
+an infrared LED
+a black LED
+a clear LED bulb
+
+[usb]                     # micro USB port (charger board)
+a micro USB port
+a silver metal USB connector

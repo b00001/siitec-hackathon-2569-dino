@@ -1,0 +1,29 @@
+[grille]                  # ultrasonic grille: 2 grilles vs 1 (AUC real 0.88 / lamp 0.89)
+a speaker grille
+
+[cap]                     # the white disc a missing grille leaves (AUC real 0.82)
+a white plastic disc
+
+[chip]                    # IC chips: 3 vs 2 on the back (AUC real 1.00 / lamp 0.93)
+a black integrated circuit chip
+
+[pot]                     # blue trimpot on camera photos (AUC lamp 0.97)
+a blue square with a white cross
+
+[usb]                     # micro USB port (AUC real 1.00 / lamp 0.95)
+a silver metal USB connector
+
+[usfront]                 # board type: whole ultrasonic front board
+an ultrasonic distance sensor
+
+[silver]                  # board type: ultrasonic front (AUC 1.00 practice / 1.00 real / 0.98 lamp)
+a round silver sensor
+
+[potw]                    # board type: IR board, even without its trimpot (AUC 1.00 / 0.97 / 0.94); trimpot on practice pictures
+a blue square trimmer potentiometer
+
+[photo]                   # board type on the practice pictures: IR
+a dark photodiode
+
+[socket]                  # board type on the practice pictures: charger vs ultrasonic back
+a USB socket
