@@ -1,0 +1,49 @@
+[grille]                  # ultrasonic grille: 2 grilles vs 1
+a speaker grille
+a silver mesh circle
+a round metal grille with holes
+
+[cap]                     # the white disc a missing grille leaves
+a white plastic disc
+a flat white circle
+
+[chip]                    # IC chips: 3 vs 2 on the back
+a black integrated circuit chip
+
+[pot]                     # blue trimpot on camera photos
+a blue square with a white cross
+a blue trimpot
+
+[usb]                     # micro USB port
+a silver metal USB connector
+
+[usfront]                 # board type: whole ultrasonic front board
+an ultrasonic distance sensor
+an HC-SR04 ultrasonic sensor
+
+[silver]                  # board type: ultrasonic front
+a round silver sensor
+
+[potw]                    # board type: IR board + trimpot on practice pictures
+a blue square trimmer potentiometer
+
+[photo]                   # board type on practice pictures: IR
+a dark photodiode
+
+[socket]                  # board type on practice pictures: charger vs ultrasonic back
+a USB socket
+
+[cled]                    # clear LED on IR board
+a clear LED bulb
+a clear plastic LED
+a transparent LED
+
+# ---- negative prompts (suppress hands, faces, printed text, table/background, glare, shadows) ----
+- a human hand
+- a human face
+- printed text
+- a table surface
+- a black background
+- a green background
+- a reflection of light
+- a shadow

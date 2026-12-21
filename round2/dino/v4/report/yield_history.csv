@@ -1,0 +1,12 @@
+step,version,change,real_old_pct,lamp_pct,uneven_pct,practice_of_20,realcam_pct,all_pct
+01,base_r2,OWLv2 only (start of today),,,,,69.0,73.5
+02,geo,positions as fractions of the board frame,,,,,78.0,81.3
+03,t00,label fix,,,,,84.9,83.7
+04,t15,board type from the reference set (pictures too),,,,,88.0,84.8
+05,er12,black IR LED: dark spot at either board end,,,,,90.0,86.8
+06,v7,"grille: 2-of-3 vote (OWLv2, reference, mesh texture)",,,,,91.5,89.0
+07,mf30,ignore board frames smaller than 30% of the card,93.2,90.1,81.7,20,91.9,89.5
+08,lay25,board type from where all boxes sit (your idea),94.2,91.1,84.0,20,92.9,90.7
+09,eor92,"ultrasonic: two eyes, white disc vs mesh (your idea)",94.2,91.1,85.0,20,92.9,90.9
+10,k_lay25,tried: OWLv2 on a card crop (F1/F2) - dropped,90.8,90.1,85.0,20,91.9,89.8
+11,xa70,trimpot: white-cross check must agree with OWLv2,94.7,90.7,85.0,20,93.6,91.0

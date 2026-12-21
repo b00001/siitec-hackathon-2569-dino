@@ -1,20 +1,68 @@
-# Round 2 (on-site final, 12-13 Dec 2569)
+# รอบ 2 · On-site final (12–13 ธ.ค. 2569)
 
-- `organizer/` : copy of github.com/SIITec-Hackathon-2026/round2 (app, pictures, manual). Do not edit.
-- `dino/`      : team work. `prompts.txt` + `script.py` = what goes in the app; `siitec_round2_DINO.json` = file for the app's "เปิด" button.
-- `dino/runs/` : raw OWLv2 detections saved from friend machines (`dets_*.json`).
+## 🥈 ผล: รองชนะเลิศอันดับ 1 (ทีม DINO)
 
-## Env on this PC (no OWLv2 / torch here)
+**โจทย์:** กล้องเว็บแคมมองการ์ดภาพบอร์ดอิเล็กทรอนิกส์ 4 ชนิด ได้แก่ Ultrasonic ด้านหน้า, Ultrasonic ด้านหลัง, IR sensor และบอร์ดชาร์จ แล้วตัดสินว่าบอร์ด OK หรือมีชิ้นส่วนหายไป จากนั้นสั่ง Arduino เปิดไฟตามผล
+- OK: `LED R 0` + ไฟเขียว
+- ตะแกรงหาย: แดง
+- IC หาย: น้ำเงิน
+- trimpot หรือ IR LED หาย: เหลือง
+- micro USB หาย: ม่วงชมพู
 
-`C:\Users\zcban\siitec-venv` (Python 3.13, numpy, OpenCV). Replay saved detections through `script.py`:
+ใช้ได้แค่ OWLv2 (คำค้นใน `prompts.txt`) กับ Python/NumPy/OpenCV ใน `script.py` และไม่เทรนโมเดล ระหว่างแข่งกรรมการจะแกล้งด้วยไฟสี แดง เขียว น้ำเงิน
 
-    C:\Users\zcban\siitec-venv\Scripts\python.exe dino\eval_local.py [dets.json] [script.py]
+**ตัวสุดท้าย:** [dino/final/](dino/final/)
+- [prompts.txt](dino/final/prompts.txt): คำค้น 11 กลุ่ม และคำลบ 8 คำ
+- [script.py](dino/final/script.py)
+- [siitec_round2_DINO_final.json](dino/final/siitec_round2_DINO_final.json): กดปุ่ม "เปิด" ในแอปของผู้จัดได้เลย
 
-## OWLv2 runs on friend machines (bridge)
+ชุดทดสอบของทีมได้ **ภาพถูกทั้งหมด 95.3%** จากภาพจริงราว 1,600 ภาพ (ถ่ายกล้องจริง ฉายไฟสี และแสงไม่สม่ำเสมอ) รวมกับภาพฝึก 20 ภาพ ซึ่งได้ 20/20
 
-Env there: `C:\Users\siitec\siitec\round2-env` (team torch + transformers + OWLv2 cache) on friend1 and friend2.
-Job folder = `dino/run_owl.py` + `dino/prompts.txt` + `organizer/siitec_app.py` + `organizer/siitec_io.py` + `pictures/*.jpg`, then from `C:\Users\zcban\siitec-gpu-bridge`:
+## คะแนนตลอดคืนก่อนวันแข่ง
 
-    python -X utf8 bridge.py job friend1 <jobfolder> "C:\Users\siitec\siitec\round2-env\Scripts\python.exe run_owl.py" --pull out
+| ขั้น | เปลี่ยนอะไร | ภาพถูกทั้งหมด |
+|---|---|---|
+| v1 | ดูสีพื้นขอบภาพเพื่อเดาชนิดบอร์ด (ภาพฝึก 20/20 แต่ใช้ไม่ได้กับกล้องจริง) | ~24% บนภาพสังเคราะห์ |
+| base_r2 | OWLv2 อย่างเดียว | 73.5% |
+| geo | วัดตำแหน่งเป็นสัดส่วนของกรอบบอร์ด | 81.3% |
+| t15 | ชนิดบอร์ดจากชุดอ้างอิง | 84.8% |
+| er12 | IR LED สีดำ: หาจุดมืดที่ปลายบอร์ด | 86.8% |
+| v7 | ตะแกรง: โหวต 2 ใน 3 (OWLv2, ชุดอ้างอิง, ลายตาข่าย) | 89.0% |
+| lay25 | ชนิดบอร์ดจากตำแหน่งกรอบทั้งหมด | 90.7% |
+| ie_and20 | ตรวจ "ตา" ultrasonic: แผ่นขาวหรือตาข่าย | 91.3% |
+| u30 | USB: กรอบที่รูปร่างเป็นพอร์ตจริงผ่านทันที, T-line ด้านหลัง | 92.6% |
+| u30_retinex_… | ปรับแสงแบบ retinex ก่อนวัดสี, trimpot วงกลม, USB/pot แบบกรอบสี่เหลี่ยม | **95.3%** |
 
-`out/dets.json` comes back under `C:\Users\zcban\siitec-runs\friend1\<job id>\`; copy it into `dino/runs/`.
+ตัวเลขรายขั้นอยู่ใน [dino/v4/report/yield_history.csv](dino/v4/report/yield_history.csv) และทุกเวอร์ชันที่ส่งออกได้อยู่ใน [dino/v4/export/](dino/v4/export/)
+
+## ตัวสุดท้ายทำงานอย่างไร
+
+1. **หาการ์ด:** ภาพพิมพ์คือพื้นที่ใหญ่ที่มืดกว่ากระดาษและโต๊ะ วัดจากช่องสีที่สว่างที่สุด สีของไฟจึงไม่มีผล
+2. **หาบอร์ด:** สี่เหลี่ยมหมุนได้ที่ครอบส่วนที่มีขอบมากที่สุด ถ้าเล็กกว่า 30% ของการ์ดจะไม่ใช้
+3. **ชนิดบอร์ด:** เริ่มจากคำที่ OWLv2 เจอ แล้วยืนยันด้วยการเทียบตาราง 16×8 กับบอร์ด OK อ้างอิง (ลองหมุน 90° และ 180°) และดูตำแหน่งของกรอบทั้งหมด
+4. **ตรวจตามชนิดบอร์ด:**
+
+   | บอร์ด | ดูอะไร |
+   |---|---|
+   | Ultrasonic หน้า | ตะแกรงสองตา: โหวต OWLv2, ชุดอ้างอิง, ลายตาข่าย และกลางตาสว่างเท่าขอบ (แผ่นขาว) |
+   | Ultrasonic หลัง | ชิปที่ปลายแขนตัว T |
+   | IR | trimpot (OWLv2 + เครื่องหมาย + สีขาว) และ LED ดำ (จุดมืดที่ปลายบอร์ด) |
+   | ชาร์จ | กรอบ USB ที่อยู่ตำแหน่งพอร์ตและรูปร่างถูก |
+
+5. **โหมดกล้อง:** รอให้การ์ดนิ่งก่อนเปลี่ยนไฟ
+6. **`my_draw`:** เขียนชนิดบอร์ดและผลไว้มุมซ้ายบน และระบายกรอบชิ้นส่วนเป็นเขียวหรือแดง
+
+## เครื่องมือที่ใช้ระหว่างทาง
+
+| โฟลเดอร์ | ทำอะไร |
+|---|---|
+| [dino/capture_gui.py](dino/capture_gui.py), [CAPTURE.bat](dino/CAPTURE.bat) | หน้าต่างถ่ายภาพจริงบนเครื่องเพื่อน กด Space เพื่อถ่าย ภาพส่งเข้าแชททีมอัตโนมัติ |
+| [dino/synth/](dino/synth/) | สร้างภาพสังเคราะห์ 8,000 ภาพจาก `print_A4.pdf` ด้วยไฟสีจ้า ห้องมืด และกล้องคุณภาพต่ำ ([synth.py](dino/synth/synth.py)) และฉากใน Blender |
+| [dino/v2/](dino/v2/) | ทดลองหาการ์ดในภาพและ sweep ค่าตัดสิน |
+| [dino/v3/](dino/v3/) | คลังผล OWLv2 ของภาพทั้งหมด และ `loop.py` วัดคะแนนรอบละหลายร้อยแบบ |
+| [dino/v4/](dino/v4/) | ชุดอ้างอิง, ตำแหน่งชิ้นส่วน, `make_script.py` (สร้าง script จากรายการค่า), `sweep.py`, หน้ารายงาน ([report/](dino/v4/report/index.html)) และหน้าคอมเมนต์ภาพ ([review/](dino/v4/review/index.html)) |
+| [organizer/](organizer/) | สำเนาชุดของผู้จัด (แอป, ภาพฝึก, คู่มือ) ไม่แก้ |
+
+OWLv2 รันบนการ์ดจอของเครื่องเพื่อนผ่าน [siitec-gpu-bridge](https://github.com/b00001/siitec-gpu-bridge) ส่วนเครื่องหลักเล่นซ้ำกรอบที่บันทึกไว้ผ่าน `script.py` ด้วย NumPy/OpenCV อย่างเดียว ([dino/eval_local.py](dino/eval_local.py), [dino/v4/replay_dets.py](dino/v4/replay_dets.py))
+
+ภาพถ่ายดิบจากกล้อง (`dino/captures/`, `dino/real/`) และไฟล์ข้อมูลขนาดใหญ่ไม่ได้อัปขึ้น repo

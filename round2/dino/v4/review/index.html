@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DINO review: comment every picture</title>
+<meta name="claude:search" content="A review board of circuit-card webcam pictures as the DINO checker draws them, with the checker's verdict beside the right answer. Reviewers tag each picture (verdict right or wrong, boxes right or wrong, wrong board type) and write a note, then copy every comment as one JSON block with a single button. Looks like a dark photo contact sheet with tag chips under each frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Inter+Tight:wght@300;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101318);--card:light-dark(#ffffff,#181c23);--ink:light-dark(#15181d,#e9edf2);--mute:light-dark(#5b6470,#98a2ae);--line:light-dark(#dde1e6,#2a303a);--acc:#1d6bf3;--ok:#13a36b;--bad:#e5484d;--warn:#e8a317}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Inter Tight",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.top{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font:600 clamp(22px,3vw,32px)/1.1 "Inter Tight","IBM Plex Sans Thai",sans-serif;margin:0;flex:1 1 280px}
+.count{color:var(--mute);font-size:14px}
+.count b{color:var(--ink)}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#copy{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+article.done{border-color:var(--acc)}
+article img{width:100%;aspect-ratio:4/3;display:block;background:#000;object-fit:contain}
+.meta{padding:10px 12px 4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}
+.meta .id{font-weight:600;font-size:16px}
+.pill{font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pill.w{background:var(--bad);border-color:var(--bad);color:#fff}
+.pill.r{background:var(--ok);border-color:var(--ok);color:#fff}
+.vs{padding:0 12px;font-size:14px}
+.vs span{color:var(--mute)}
+.why{padding:2px 12px 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
+.tags button{min-height:36px;font-size:14px;padding:0 10px;border-radius:99px}
+.tags button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tags button.neg[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.tags button.pos[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+textarea{margin:0 12px 12px;font:inherit;font-size:16px;min-height:60px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px;resize:vertical}
+#msg{font-size:14px;color:var(--ok);min-height:1em}
+#fallback{display:none;max-width:1400px;margin:0 auto;padding:0 16px}
+#fallback textarea{width:100%;margin:8px 0;min-height:160px}
+@media(prefers-reduced-motion:no-preference){article{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Comment every picture, then copy once</h1>
+    <span class="count">commented <b id="n-done">0</b> / <b id="n-all">0</b> · wrong <b id="n-wrong">0</b></span>
+    <select id="filter" aria-label="Show">
+      <option value="all">All pictures</option>
+      <option value="wrong">Wrong only</option>
+      <option value="right">Right only (reference)</option>
+      <option value="todo">Not commented yet</option>
+      <option value="done">Commented</option>
+    </select>
+    <select id="set" aria-label="Picture set">
+      <option value="">Every set</option>
+      <option>real camera</option><option>old real</option><option>lamp</option><option>uneven light</option>
+    </select>
+    <button id="copy" type="button">Copy all comments as JSON</button>
+    <button id="clear" type="button">Clear comments</button>
+    <span id="msg" role="status"></span>
+  </div>
+</header>
+<div id="fallback"><p>Copying was blocked here. Select everything in this box and copy it:</p><textarea id="fbtext" readonly></textarea></div>
+<main id="grid"><p>Loading pictures…</p></main>
+
+<script>
+{
+const KEY = 'dino-review-v1';
+const TAGS = [
+  ['verdict_right', 'ผลถูก (verdict right)', 'pos'],
+  ['verdict_wrong', 'ผลผิด (verdict wrong)', 'neg'],
+  ['boxes_ok', 'กรอบถูก (boxes right)', 'pos'],
+  ['boxes_wrong', 'กรอบผิด (boxes wrong)', 'neg'],
+  ['type_wrong', 'ชนิดบอร์ดผิด (wrong board)', 'neg'],
+  ['bad_photo', 'ภาพใช้ไม่ได้ (bad photo)', ''],
+];
+let items = [], notes = {};
+try { notes = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { notes = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const has = (id) => { const n = notes[id]; return !!n && ((n.tags && n.tags.length) || (n.note && n.note.trim())); };
+const grid = document.getElementById('grid');
+
+function counts() {
+  document.getElementById('n-all').textContent = items.length;
+  document.getElementById('n-wrong').textContent = items.filter((x) => !x.right).length;
+  document.getElementById('n-done').textContent = items.filter((x) => has(x.id)).length;
+}
+
+function render() {
+  const f = document.getElementById('filter').value, st = document.getElementById('set').value;
+  const show = items.filter((x) => (!st || x.set === st) &&
+    (f === 'all' || (f === 'wrong' && !x.right) || (f === 'right' && x.right) || (f === 'todo' && !has(x.id)) || (f === 'done' && has(x.id))));
+  grid.innerHTML = show.length ? show.map((x) => {
+    const n = notes[x.id] || {};
+    return `<article data-id="${esc(x.id)}" class="${has(x.id) ? 'done' : ''}">
+      <img src="img/${esc(x.id)}.jpg" alt="Card ${esc(x.card)} as the checker drew it" loading="lazy" width="480" height="360">
+      <div class="meta"><span class="id">Card ${esc(x.card)}</span><span class="pill">${esc(x.set)}</span><span class="pill">${esc(x.id)}</span>
+        <span class="pill ${x.right ? 'r' : 'w'}">${x.right ? 'right' : 'wrong'}</span></div>
+      <div class="vs"><span>expected</span> ${esc(x.board)} · ${esc(x.expected)} &nbsp; <span>app</span> ${esc(x.app_board || '?')} · ${esc(x.app_said)}</div>
+      <div class="why">${esc(x.why)} · ${esc((x.lights || []).join(', '))}</div>
+      <div class="tags">${TAGS.map(([k, label, cls]) => `<button type="button" class="${cls}" data-tag="${k}" aria-pressed="${(n.tags || []).includes(k)}">${esc(label)}</button>`).join('')}</div>
+      <textarea aria-label="Note for ${esc(x.id)}" placeholder="หมายเหตุ / note">${esc(n.note || '')}</textarea>
+    </article>`;
+  }).join('') : '<p>No pictures match.</p>';
+  counts();
+}
+
+function touch(art) {
+  art.classList.toggle('done', has(art.dataset.id));
+  counts();
+}
+
+grid.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tag]'); if (!b) return;
+  const art = b.closest('article'), id = art.dataset.id, t = b.dataset.tag;
+  const n = notes[id] = notes[id] || {tags: [], note: ''};
+  n.tags = n.tags || [];
+  const pairs = {verdict_right: 'verdict_wrong', verdict_wrong: 'verdict_right', boxes_ok: 'boxes_wrong', boxes_wrong: 'boxes_ok'};
+  if (n.tags.includes(t)) n.tags = n.tags.filter((x) => x !== t);
+  else { n.tags = n.tags.filter((x) => x !== pairs[t]); n.tags.push(t); }
+  art.querySelectorAll('button[data-tag]').forEach((x) => x.setAttribute('aria-pressed', n.tags.includes(x.dataset.tag)));
+  n.at = new Date().toISOString(); save(); touch(art);
+});
+grid.addEventListener('input', (e) => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  const art = e.target.closest('article'), id = art.dataset.id;
+  const n = notes[id] = notes[id] || {tags: [], note: ''};
+  n.note = e.target.value; n.at = new Date().toISOString(); save(); touch(art);
+});
+document.getElementById('filter').addEventListener('change', render);
+document.getElementById('set').addEventListener('change', render);
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const out = items.filter((x) => has(x.id)).map((x) => ({id: x.id, set: x.set, card: x.card, board: x.board, expected: x.expected,
+    app_board: x.app_board, app_said: x.app_said, app_right: x.right, why: x.why, tags: notes[x.id].tags || [], note: (notes[x.id].note || '').trim()}));
+  const text = JSON.stringify({version: 'u30', commented: out.length, of: items.length, comments: out}, null, 1);
+  const msg = document.getElementById('msg');
+  try { await navigator.clipboard.writeText(text); msg.textContent = `Copied ${out.length} comments`; document.getElementById('fallback').style.display = 'none'; }
+  catch (e) { document.getElementById('fbtext').value = text; document.getElementById('fallback').style.display = 'block'; msg.textContent = 'Copy blocked: use the box below'; }
+});
+let armed = false;
+document.getElementById('clear').addEventListener('click', (e) => {
+  if (!armed) { armed = true; e.target.textContent = 'Press again to clear all'; setTimeout(() => { armed = false; e.target.textContent = 'Clear comments'; }, 3000); return; }
+  notes = {}; save(); armed = false; e.target.textContent = 'Clear comments'; render();
+});
+
+fetch('items.json').then((r) => r.json()).then((d) => { items = d; render(); })
+  .catch(() => { grid.textContent = 'Could not load the picture list.'; });
+}
+</script>
+</body>
+</html>
